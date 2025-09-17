@@ -197,10 +197,16 @@ async def get_current_user(
     if session_token:
         # Verify session token in database
         session = await db.sessions.find_one({"session_token": session_token})
-        if session and session.get('expires_at') > datetime.now(timezone.utc):
-            user = await db.users.find_one({"id": session['user_id']})
-            if user:
-                return User(**user)
+        if session and session.get('expires_at'):
+            # Handle both timezone-aware and naive datetimes
+            expires_at = session.get('expires_at')
+            if expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)
+            
+            if expires_at > datetime.now(timezone.utc):
+                user = await db.users.find_one({"id": session['user_id']})
+                if user:
+                    return User(**user)
     
     # Fallback to Authorization header
     if authorization and authorization.startswith("Bearer "):
