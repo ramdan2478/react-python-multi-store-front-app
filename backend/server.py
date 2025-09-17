@@ -510,6 +510,17 @@ async def get_public_store_products(store_id: str):
 async def health_check():
     return {"status": "healthy", "timestamp": datetime.now(timezone.utc)}
 
+@api_router.get("/me")
+async def get_current_user_info(user: User = Depends(get_current_user)):
+    """Get current user information"""
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "picture": user.picture,
+        "is_google_user": user.is_google_user
+    }
+
 # Include router
 app.include_router(api_router)
 
