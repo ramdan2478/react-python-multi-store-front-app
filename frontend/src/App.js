@@ -502,6 +502,7 @@ const CreateStore = () => {
 
 const StoreDetail = () => {
   const { storeId } = useParams();
+  const { logout } = useAuth();
   const [store, setStore] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -512,14 +513,14 @@ const StoreDetail = () => {
   const fetchStore = async () => {
     try {
       const response = await axios.get(`${API}/stores/${storeId}`, {
-        withCredentials: true,
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
-        }
+        withCredentials: true
       });
       setStore(response.data);
     } catch (error) {
       console.error('Failed to fetch store:', error);
+      if (error.response?.status === 401) {
+        await logout();
+      }
     } finally {
       setLoading(false);
     }
