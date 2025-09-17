@@ -400,6 +400,7 @@ const CreateStore = () => {
     logo_url: ''
   });
   const [loading, setLoading] = useState(false);
+  const { logout } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -408,16 +409,17 @@ const CreateStore = () => {
 
     try {
       const response = await axios.post(`${API}/stores`, formData, {
-        withCredentials: true,
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
-        }
+        withCredentials: true
       });
       
       navigate(`/stores/${response.data.id}`);
     } catch (error) {
       console.error('Failed to create store:', error);
-      alert('Failed to create store. Please try again.');
+      if (error.response?.status === 401) {
+        await logout();
+      } else {
+        alert('Failed to create store. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
