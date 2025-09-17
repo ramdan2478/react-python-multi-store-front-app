@@ -276,7 +276,7 @@ const Landing = () => {
 };
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [stores, setStores] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -294,8 +294,7 @@ const Dashboard = () => {
       console.error('Failed to fetch stores:', error);
       if (error.response?.status === 401) {
         // Session expired, redirect to login
-        setUser(null);
-        document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        await logout();
       }
     } finally {
       setLoading(false);
