@@ -287,14 +287,16 @@ const Dashboard = () => {
   const fetchStores = async () => {
     try {
       const response = await axios.get(`${API}/stores`, {
-        withCredentials: true,
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token') || ''}`
-        }
+        withCredentials: true
       });
       setStores(response.data);
     } catch (error) {
       console.error('Failed to fetch stores:', error);
+      if (error.response?.status === 401) {
+        // Session expired, redirect to login
+        setUser(null);
+        document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+      }
     } finally {
       setLoading(false);
     }
