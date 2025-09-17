@@ -53,16 +53,17 @@ const AuthProvider = ({ children }) => {
       // Check existing session from cookie
       const sessionToken = getCookie('session_token');
       if (sessionToken) {
-        // User is already authenticated
-        const response = await axios.get(`${API}/health`, {
+        // Get user info from API
+        const response = await axios.get(`${API}/me`, {
           withCredentials: true
         });
-        // We'll implement a proper user info endpoint later
-        // For now, just mark as authenticated
-        setUser({ authenticated: true });
+        setUser(response.data);
       }
     } catch (error) {
       console.error('Auth check failed:', error);
+      // Clear invalid session
+      document.cookie = 'session_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+      setUser(null);
     } finally {
       setLoading(false);
     }
